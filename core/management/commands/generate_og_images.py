@@ -43,6 +43,7 @@ STATIC_CARDS = {
     'case-studies': ('Client Results', 'Evidence over empty promises'),
     'blog': ('Blog', 'Insights, trends & brand stories'),
     'contact': ('Contact', "Let's build something iconic"),
+    'creator-collective': ('Creator Collective', 'Brand work that still sounds like you'),
     'imprint': ('Imprint', 'Avenue One Agency'),
     'privacy': ('Privacy Policy', 'Avenue One Agency'),
 }

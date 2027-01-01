@@ -404,6 +404,7 @@ def llms_txt(request):
 - [Social Media Management NYC](https://avenueoneagency.com/social-media-management-nyc/): Channel strategy, planning, publishing, community management and reporting for hospitality and lifestyle brands.
 - [Influencer Marketing Agency NYC](https://avenueoneagency.com/influencer-marketing-agency-nyc/): Creator strategy, casting, briefing, usage rights, activations and reporting.
 - [Hospitality Content Creation NYC](https://avenueoneagency.com/hospitality-content-creation-nyc/): Social-first photography and video for New York hotels, restaurants and bars.
+- [Creator Collective](https://avenueoneagency.com/creator-collective/): Free, non-exclusive roster for creators who want to work on hotel, restaurant and lifestyle campaigns. Application form and how casting works.
 - [Hotel Marketing NYC](https://avenueoneagency.com/hotel-marketing-nyc/): Social media, creator partnerships and paid media for boutique hotels and luxury properties, focused on direct bookings.
 - [Restaurant Marketing NYC](https://avenueoneagency.com/restaurant-marketing-nyc/): Content, local creator partnerships and search visibility for restaurants, bars and F&B brands.
 - [Fashion Marketing NYC](https://avenueoneagency.com/fashion-marketing-nyc/): Creative direction, creator casting and campaign production for fashion and luxury labels.
@@ -497,6 +498,20 @@ Dedicated service pages:
 - [Social Media Management NYC](https://avenueoneagency.com/social-media-management-nyc/)
 - [Influencer Marketing Agency NYC](https://avenueoneagency.com/influencer-marketing-agency-nyc/)
 - [Hospitality Content Creation NYC](https://avenueoneagency.com/hospitality-content-creation-nyc/)
+
+---
+
+## Creator Collective — https://avenueoneagency.com/creator-collective/
+
+The Avenue One Creator Collective is the agency's roster of creators for hotel, restaurant and lifestyle campaigns in New York City and beyond.
+
+- Joining is free. There is no application fee and no membership fee.
+- It is a roster, not exclusive representation. Creators keep their own deals and can decline any brief.
+- Creators are cast for audience fit, location and content quality rather than follower count.
+- Deliverables, timing, fee and usage rights are agreed in writing before any work begins.
+- Joining does not guarantee paid work. Creators are contacted when a campaign fits their audience, niche and location.
+
+Creators apply at https://avenueoneagency.com/creator-collective/. Brands looking for a creator campaign can send a brief from https://avenueoneagency.com/influencer-marketing-agency-nyc/.
 
 ---
 

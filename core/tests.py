@@ -12,7 +12,13 @@ from django.core import mail
 from django.core.cache import cache
 from django.test import TestCase, override_settings
 
-from core.models import ContactMessage, NewsletterSubscriber
+from core import collective
+from core.models import (
+    CampaignBrief,
+    ContactMessage,
+    CreatorApplication,
+    NewsletterSubscriber,
+)
 from core.seo import (
     CASE_STUDIES,
     COMMERCIAL_PAGES,
@@ -923,3 +929,436 @@ class IconTests(TestCase):
         self.assertTrue(svgs, 'no icons rendered')
         for tag in svgs:
             self.assertIn('aria-hidden="true"', tag, f'icon not hidden: {tag[:70]}')
+
+
+class CreatorCollectivePageTests(TestCase):
+    """The creator-facing page: what the Collective is, and the application."""
+
+    PATH = '/creator-collective/'
+
+    def html(self, path=None):
+        return self.client.get(path or self.PATH).content.decode()
+
+    def test_page_resolves_with_its_own_metadata(self):
+        self.assertEqual(self.client.get(self.PATH).status_code, 200)
+        self.assertEqual(collective.PATH, self.PATH)
+        meta = PAGE_META[self.PATH]
+        self.assertEqual(meta['title'], 'Creator Collective NYC | Avenue One Agency')
+        self.assertLessEqual(len(meta['description']), 160)
+        self.assertIn(f"<title>{meta['title']}</title>", self.html())
+
+    def test_copy_is_server_rendered(self):
+        html = self.html()
+        page = collective.PAGE
+        self.assertIn(page['h1Accent'], html)
+        for section in ('principles', 'steps', 'fits'):
+            for item in page[section]:
+                with self.subTest(section=section, title=item['title']):
+                    self.assertIn(escape(item['title']), html)
+
+    def test_application_form_and_its_options_are_in_the_html(self):
+        """The form is prerendered, so its options must match what the API accepts."""
+        html = self.html()
+        self.assertIn('id="apply"', html)
+        self.assertIn('id="creator-instagram"', html)
+        for _, label in collective.NICHES + collective.AUDIENCE_SIZES:
+            with self.subTest(option=label):
+                self.assertIn(escape(label), html)
+
+    def test_faq_is_visible_and_marked_up(self):
+        html = self.html()
+        self.assertIn('"@type":"FAQPage"', html)
+        self.assertIn('/creator-collective/#faq', html)
+        for question, _ in collective.PAGE['faqs']:
+            with self.subTest(question=question):
+                self.assertIn(question, html)
+
+    def test_page_states_the_terms_creators_are_joining_on(self):
+        """Free, not exclusive and no promise of work. Creators decide on these,
+        so they must not quietly disappear from the page."""
+        answers = ' '.join(answer for _, answer in collective.PAGE['faqs'])
+        self.assertIn('is free', answers)
+        self.assertIn('not a management contract', answers)
+        self.assertIn('Does joining guarantee paid work?', self.html())
+
+    def test_breadcrumb_sitemap_and_llms(self):
+        self.assertIn('"@type":"BreadcrumbList"', self.html())
+        xml = self.client.get('/sitemap.xml').content.decode()
+        self.assertIn(f'<loc>https://testserver{self.PATH}</loc>', xml)
+        for llms in ('/llms.txt', '/llms-full.txt'):
+            with self.subTest(llms=llms):
+                self.assertIn(self.PATH, self.client.get(llms).content.decode())
+
+    def test_creators_can_find_the_page(self):
+        """The contact form cannot take a handle or a niche, so the pages a
+        creator is likely to land on must point to the application."""
+        for path in ('/', '/contact/', '/influencer-marketing-agency-nyc/'):
+            with self.subTest(path=path):
+                self.assertIn(f'href="{self.PATH}"', self.html(path))
+
+    def test_brands_are_sent_to_the_influencer_page(self):
+        self.assertIn('href="/influencer-marketing-agency-nyc/"', self.html())
+
+
+class CampaignBriefFormPlacementTests(TestCase):
+    def test_brief_form_is_on_the_influencer_page_only(self):
+        for page in COMMERCIAL_PAGES:
+            html = self.client.get(f"/{page['slug']}/").content.decode()
+            with self.subTest(slug=page['slug']):
+                if page['slug'] == 'influencer-marketing-agency-nyc':
+                    self.assertIn('id="brief"', html)
+                    self.assertIn('id="brief-company"', html)
+                    for _, label in collective.BRIEF_TIMELINES:
+                        self.assertIn(escape(label), html)
+                else:
+                    self.assertNotIn('id="brief"', html)
+
+
+@override_settings(
+    DEFAULT_FROM_EMAIL='hello@avenueoneagency.com',
+    CONTACT_RECEIVER_EMAIL='inbox@avenueoneagency.com',
+    EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend',
+)
+class CreatorApplicationApiTests(TestCase):
+    URL = '/api/creators/apply/'
+
+    def setUp(self):
+        cache.clear()
+        mail.outbox = []
+
+    def payload(self, **over):
+        data = {
+            'name': 'Dana Rivera',
+            'email': 'dana@example.com',
+            'city': 'Brooklyn, NY',
+            'instagram': '@dana.eats',
+            'tiktok': '',
+            'portfolio_url': '',
+            'audience_size': '50k-100k',
+            'niches': ['travel', 'food'],
+            'rate_note': '$800 per Reel',
+            'about': 'Restaurant openings and hotel stays.',
+            'is_adult': True,
+            'website': '',
+        }
+        data.update(over)
+        return data
+
+    def post(self, **over):
+        return self.client.post(
+            self.URL, self.payload(**over), content_type='application/json'
+        )
+
+    def assertRejected(self, field, **over):
+        # Reset the rate limit: several of these run inside one test.
+        cache.clear()
+        res = self.post(**over)
+        self.assertEqual(res.status_code, 400)
+        self.assertEqual(res.json()['field'], field)
+        self.assertEqual(CreatorApplication.objects.count(), 0)
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_valid_application_is_stored_as_new(self):
+        res = self.post()
+        self.assertEqual(res.status_code, 200)
+        application = CreatorApplication.objects.get()
+        self.assertEqual(application.status, CreatorApplication.Status.NEW)
+        self.assertEqual(application.instagram, 'dana.eats')
+        self.assertEqual(application.audience_size, '50k-100k')
+        self.assertTrue(application.is_adult)
+        # Stored in the form's order, whatever order the browser sent.
+        self.assertEqual(application.niches, 'food,travel')
+        self.assertEqual(application.niche_labels, ['Food & restaurants', 'Hotels & travel'])
+
+    def test_handles_are_reduced_to_usernames(self):
+        self.post(
+            instagram='https://www.instagram.com/dana.eats/?igshid=abc123',
+            tiktok='https://www.tiktok.com/@dana_eats?lang=en',
+        )
+        application = CreatorApplication.objects.get()
+        self.assertEqual(application.instagram, 'dana.eats')
+        self.assertEqual(application.tiktok, 'dana_eats')
+
+    def test_portfolio_link_without_a_scheme_is_completed(self):
+        self.post(instagram='', portfolio_url='danarivera.com/media-kit')
+        self.assertEqual(
+            CreatorApplication.objects.get().portfolio_url,
+            'https://danarivera.com/media-kit',
+        )
+
+    def test_agency_is_notified_with_the_applicant_as_reply_to(self):
+        self.post()
+        self.assertEqual(len(mail.outbox), 1)
+        sent = mail.outbox[0]
+        self.assertEqual(sent.from_email, 'hello@avenueoneagency.com')
+        self.assertEqual(sent.to, ['inbox@avenueoneagency.com'])
+        self.assertEqual(sent.reply_to, ['dana@example.com'])
+        self.assertIn('Dana Rivera', sent.subject)
+        self.assertIn('https://www.instagram.com/dana.eats/', sent.body)
+        self.assertIn('Food & restaurants, Hotels & travel', sent.body)
+        self.assertIn('50K to 100K', sent.body)
+        application = CreatorApplication.objects.get()
+        self.assertIn(f'/admin/core/creatorapplication/{application.pk}/change/', sent.body)
+
+    def test_a_line_break_in_the_name_cannot_break_the_notification(self):
+        """Django refuses to send a header containing a newline, so an
+        unsanitised name would cost the agency this notification."""
+        self.post(name='Dana\nBcc: someone@example.com')
+        self.assertEqual(CreatorApplication.objects.get().name, 'Dana Bcc: someone@example.com')
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertNotIn('\n', mail.outbox[0].subject)
+
+    def test_honeypot_submission_is_dropped_but_looks_successful(self):
+        res = self.post(website='http://spam.example')
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(CreatorApplication.objects.count(), 0)
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_required_fields(self):
+        for field, over in (
+            ('name', {'name': '  '}),
+            ('email', {'email': 'not-an-email'}),
+            ('city', {'city': ''}),
+            ('audience_size', {'audience_size': ''}),
+            ('audience_size', {'audience_size': 'huge'}),
+            ('niches', {'niches': []}),
+            ('niches', {'niches': 'food'}),
+        ):
+            with self.subTest(field=field, over=over):
+                self.assertRejected(field, **over)
+
+    def test_needs_somewhere_to_see_the_work(self):
+        self.assertRejected('instagram', instagram='', tiktok='', portfolio_url='')
+
+    def test_one_profile_is_enough(self):
+        for over in (
+            {'instagram': '', 'tiktok': 'dana_eats'},
+            {'instagram': '', 'portfolio_url': 'https://danarivera.com'},
+        ):
+            with self.subTest(over=over):
+                cache.clear()
+                CreatorApplication.objects.all().delete()
+                self.assertEqual(self.post(**over).status_code, 200)
+                self.assertEqual(CreatorApplication.objects.count(), 1)
+
+    def test_values_that_are_not_usernames_are_rejected(self):
+        for field, value in (
+            ('instagram', 'dana eats'),
+            ('instagram', '<script>alert(1)</script>'),
+            ('tiktok', 'x' * 31),
+        ):
+            with self.subTest(field=field, value=value):
+                self.assertRejected(field, **{field: value})
+
+    def test_portfolio_must_be_a_web_link(self):
+        """It is rendered as a link in the admin, so only http(s) is stored."""
+        for value in ('javascript:alert(1)', 'https://', 'not a link'):
+            with self.subTest(value=value):
+                self.assertRejected('portfolio_url', portfolio_url=value)
+
+    def test_niches_the_form_does_not_offer_are_dropped(self):
+        self.post(niches=['food', 'crypto'])
+        self.assertEqual(CreatorApplication.objects.get().niches, 'food')
+        CreatorApplication.objects.all().delete()
+        mail.outbox = []
+        self.assertRejected('niches', niches=['crypto'])
+
+    def test_applicant_must_confirm_they_are_an_adult(self):
+        for value in (False, None, 'true'):
+            with self.subTest(value=value):
+                self.assertRejected('is_adult', is_adult=value)
+
+    def test_applications_are_rate_limited(self):
+        from rest_framework.settings import api_settings
+
+        limit = int(
+            api_settings.DEFAULT_THROTTLE_RATES['creator_application'].split('/')[0]
+        )
+        for i in range(limit):
+            self.assertEqual(
+                self.post().status_code, 200, f'request {i + 1} of {limit} was throttled'
+            )
+        self.assertEqual(self.post().status_code, 429)
+
+    def test_delivery_failure_still_records_the_application(self):
+        with self.settings(EMAIL_BACKEND='django.core.mail.backends.smtp.EmailBackend',
+                           EMAIL_HOST='127.0.0.1', EMAIL_PORT=1):
+            res = self.post()
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(CreatorApplication.objects.count(), 1)
+
+
+@override_settings(
+    DEFAULT_FROM_EMAIL='hello@avenueoneagency.com',
+    CONTACT_RECEIVER_EMAIL='inbox@avenueoneagency.com',
+    EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend',
+)
+class CampaignBriefApiTests(TestCase):
+    URL = '/api/campaign-brief/'
+
+    def setUp(self):
+        cache.clear()
+        mail.outbox = []
+
+    def payload(self, **over):
+        data = {
+            'name': 'Sam Ortiz',
+            'company': 'Hotel Meridian',
+            'email': 'sam@hotelmeridian.example',
+            'plan': 'Rooftop reopening in May. We want local food and travel creators.',
+            'timeline': '1-3-months',
+            'budget': '$10k to $15k',
+            'website': '',
+        }
+        data.update(over)
+        return data
+
+    def post(self, **over):
+        return self.client.post(
+            self.URL, self.payload(**over), content_type='application/json'
+        )
+
+    def test_valid_brief_is_stored_and_the_agency_notified(self):
+        self.assertEqual(self.post().status_code, 200)
+        brief = CampaignBrief.objects.get()
+        self.assertEqual(brief.company, 'Hotel Meridian')
+        self.assertEqual(brief.timeline, '1-3-months')
+
+        self.assertEqual(len(mail.outbox), 1)
+        sent = mail.outbox[0]
+        self.assertEqual(sent.from_email, 'hello@avenueoneagency.com')
+        self.assertEqual(sent.to, ['inbox@avenueoneagency.com'])
+        self.assertEqual(sent.reply_to, ['sam@hotelmeridian.example'])
+        self.assertIn('Hotel Meridian', sent.subject)
+        self.assertIn('1 to 3 months from now', sent.body)
+        self.assertIn('Rooftop reopening in May', sent.body)
+
+    def test_timeline_and_budget_are_optional(self):
+        self.assertEqual(self.post(timeline='', budget='').status_code, 200)
+        self.assertEqual(CampaignBrief.objects.count(), 1)
+
+    def test_required_fields(self):
+        for field, over in (
+            ('name', {'name': ''}),
+            ('company', {'company': ' '}),
+            ('email', {'email': 'nope'}),
+            ('plan', {'plan': '   '}),
+            ('timeline', {'timeline': 'someday'}),
+        ):
+            with self.subTest(field=field):
+                res = self.post(**over)
+                self.assertEqual(res.status_code, 400)
+                self.assertEqual(res.json()['field'], field)
+        self.assertEqual(CampaignBrief.objects.count(), 0)
+
+    def test_honeypot_submission_is_dropped_but_looks_successful(self):
+        res = self.post(website='http://spam.example')
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(CampaignBrief.objects.count(), 0)
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_briefs_are_rate_limited(self):
+        from rest_framework.settings import api_settings
+
+        limit = int(api_settings.DEFAULT_THROTTLE_RATES['campaign_brief'].split('/')[0])
+        for _ in range(limit):
+            self.assertEqual(self.post().status_code, 200)
+        self.assertEqual(self.post().status_code, 429)
+
+
+class CreatorRosterAdminTests(TestCase):
+    """The admin list is the roster, so its filter has to be exact."""
+
+    def setUp(self):
+        from django.contrib.auth import get_user_model
+
+        get_user_model().objects.create_superuser('linda', 'linda@example.com', 'pw')
+        self.client.login(username='linda', password='pw')
+
+    def make(self, name, niches, **over):
+        fields = {
+            'name': name,
+            'email': f'{name.lower()}@example.com',
+            'city': 'New York',
+            'instagram': name.lower(),
+            'audience_size': '10k-50k',
+            'niches': niches,
+            'is_adult': True,
+        }
+        fields.update(over)
+        return CreatorApplication.objects.create(**fields)
+
+    def test_niche_filter_matches_whole_values_only(self):
+        self.make('Alone', 'food')
+        self.make('First', 'food,travel')
+        self.make('Last', 'travel,food')
+        self.make('Middle', 'travel,food,family')
+        self.make('Other', 'fashion,beauty')
+        # Not a value the form offers, but proof a substring does not match.
+        self.make('Substring', 'seafood,travel')
+
+        res = self.client.get('/admin/core/creatorapplication/?niche=food')
+        self.assertEqual(res.status_code, 200)
+        names = {a.name for a in res.context['cl'].result_list}
+        self.assertEqual(names, {'Alone', 'First', 'Last', 'Middle'})
+
+    def test_list_shows_profile_links_and_niche_labels(self):
+        self.make('Dana', 'food,travel', tiktok='dana_tt',
+                  portfolio_url='https://dana.example/kit')
+        html = self.client.get('/admin/core/creatorapplication/').content.decode()
+        self.assertIn('href="https://www.instagram.com/dana/"', html)
+        self.assertIn('href="https://www.tiktok.com/@dana_tt"', html)
+        self.assertIn('href="https://dana.example/kit"', html)
+        self.assertIn('Food &amp; restaurants, Hotels &amp; travel', html)
+
+    def test_a_creator_can_be_added_by_hand_with_tick_boxes(self):
+        res = self.client.post('/admin/core/creatorapplication/add/', {
+            'status': 'roster',
+            'notes': 'Met at the Faralda shoot.',
+            'name': 'Known Creator',
+            'email': 'known@example.com',
+            'city': 'Queens, NY',
+            'instagram': 'knowncreator',
+            'tiktok': '',
+            'portfolio_url': '',
+            'audience_size': '100k-500k',
+            'niches': ['travel', 'food'],
+            'rate_note': '',
+            'about': '',
+            'is_adult': 'on',
+        })
+        self.assertEqual(res.status_code, 302, res.content.decode()[:2000])
+        application = CreatorApplication.objects.get()
+        self.assertEqual(application.status, 'roster')
+        self.assertEqual(application.niche_list, ['travel', 'food'])
+
+    def test_edit_form_ticks_the_stored_niches(self):
+        application = self.make('Dana', 'food,family')
+        html = self.client.get(
+            f'/admin/core/creatorapplication/{application.pk}/change/'
+        ).content.decode()
+        self.assertRegex(html, r'value="food"[^>]*checked')
+        self.assertRegex(html, r'value="family"[^>]*checked')
+        self.assertNotRegex(html, r'value="travel"[^>]*checked')
+
+    def test_campaign_brief_list_loads(self):
+        CampaignBrief.objects.create(
+            name='Sam', company='Hotel Meridian', email='sam@example.com', plan='Launch',
+        )
+        res = self.client.get('/admin/core/campaignbrief/')
+        self.assertEqual(res.status_code, 200)
+        self.assertIn('Hotel Meridian', res.content.decode())
+
+
+class MigrationStateTests(TestCase):
+    def test_models_and_migrations_agree(self):
+        """The form options in creatorCollective.json are model choices. Editing
+        them without `manage.py makemigrations` leaves the two out of step."""
+        from io import StringIO
+
+        from django.core.management import call_command
+
+        try:
+            call_command('makemigrations', '--check', '--dry-run', stdout=StringIO())
+        except SystemExit:
+            self.fail('Model changes are missing a migration: run manage.py makemigrations')

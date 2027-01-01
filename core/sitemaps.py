@@ -23,6 +23,7 @@ class StaticViewSitemap(Sitemap):
         'founder': 0.8,
         'testimonials': 0.7,
         'case_studies': 0.8,
+        'creator_collective': 0.8,
         'blog': 0.7,
     }
 
@@ -35,6 +36,7 @@ class StaticViewSitemap(Sitemap):
         'founder': 'monthly',
         'testimonials': 'monthly',
         'case_studies': 'monthly',
+        'creator_collective': 'monthly',
         'contact': 'yearly',
     }
 

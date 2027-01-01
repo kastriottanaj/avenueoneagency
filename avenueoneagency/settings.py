@@ -187,14 +187,17 @@ REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': [],
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
     'PAGE_SIZE': 5,
-    # The contact and newsletter endpoints are unauthenticated and write to the
-    # database, so they need a rate limit or they are a spam funnel.
+    # The contact, newsletter, creator application and campaign brief endpoints
+    # are unauthenticated and write to the database, so they need a rate limit
+    # or they are a spam funnel.
     'DEFAULT_THROTTLE_CLASSES': [
         'rest_framework.throttling.ScopedRateThrottle',
     ],
     'DEFAULT_THROTTLE_RATES': {
         'contact': os.environ.get('THROTTLE_CONTACT', '5/hour'),
         'newsletter': os.environ.get('THROTTLE_NEWSLETTER', '5/hour'),
+        'creator_application': os.environ.get('THROTTLE_CREATOR_APPLICATION', '5/hour'),
+        'campaign_brief': os.environ.get('THROTTLE_CAMPAIGN_BRIEF', '5/hour'),
         'read': os.environ.get('THROTTLE_READ', '120/hour'),
     },
 }
