@@ -12,7 +12,7 @@ import { Link } from 'react-router-dom'
  * before it is relied on, and the placeholders below must be filled in.
  */
 
-const UPDATED = 'September 1, 2026'
+const UPDATED = 'January 1, 2027'
 const CONTACT_EMAIL = 'avenueoneagency@gmail.com'
 
 const h2 = {
@@ -62,6 +62,24 @@ export default function PrivacyPage() {
             send you that newsletter; every email includes an unsubscribe link.
           </p>
           <p>
+            When you send a campaign brief we collect your name, your brand or venue, your
+            email address, what you tell us about the campaign, and the timeline and
+            budget if you give them. We use this only to reply to your enquiry.
+          </p>
+          <p>
+            When you apply to the{' '}
+            <Link to="/creator-collective/" style={{ color: 'var(--pink-text)' }}>
+              Creator Collective
+            </Link>{' '}
+            we collect your name, email address, the city you are based in, your Instagram
+            and TikTok usernames, a link to your media kit or portfolio, your audience
+            size as a range, the categories you create in, and your typical rate and any
+            note if you choose to add them. You also confirm that you are 18 or older. We
+            use this to consider you for brand campaigns and to contact you about them.
+            When we put you forward for a campaign we may share your name, your public
+            profiles and your audience details with the brand running it.
+          </p>
+          <p>
             We do not sell or share your personal information, and we do not use it for
             automated decision-making or profiling.
           </p>
@@ -93,10 +111,12 @@ export default function PrivacyPage() {
 
           <h2 style={h2}>How long we keep it</h2>
           <p>
-            Contact enquiries are retained for up to 24 months so we can follow up and
-            maintain a record of our discussions. Newsletter subscriptions are kept until
-            you unsubscribe. Analytics data is retained according to the provider&rsquo;s
-            own settings.
+            Contact enquiries and campaign briefs are retained for up to 24 months so we
+            can follow up and maintain a record of our discussions. Creator Collective
+            applications are kept for as long as you remain on the roster; you can ask us
+            to remove your details at any time and we will delete them. Newsletter
+            subscriptions are kept until you unsubscribe. Analytics data is retained
+            according to the provider&rsquo;s own settings.
           </p>
 
           <h2 style={h2}>Your rights</h2>
@@ -110,8 +130,10 @@ export default function PrivacyPage() {
             If you are in the European Economic Area or the United Kingdom, you also have
             the right to object to or restrict processing, to withdraw consent at any time,
             and to lodge a complaint with your local supervisory authority. Where we rely
-            on a legal basis, it is your consent for analytics and advertising cookies, and
-            our legitimate interest in responding to you for contact enquiries.
+            on a legal basis, it is your consent for analytics and advertising cookies, our
+            legitimate interest in responding to you for contact enquiries and campaign
+            briefs, and your request to be considered for campaigns for Creator Collective
+            applications.
           </p>
           <p>
             To exercise any of these rights, email us at{' '}
@@ -125,7 +147,8 @@ export default function PrivacyPage() {
           <h2 style={h2}>Children</h2>
           <p>
             This site is intended for business audiences. We do not knowingly collect
-            personal information from anyone under 16.
+            personal information from anyone under 16, and the Creator Collective is open
+            only to applicants aged 18 or older.
           </p>
 
           <h2 style={h2}>Security and changes</h2>

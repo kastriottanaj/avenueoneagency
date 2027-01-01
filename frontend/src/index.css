@@ -1870,6 +1870,244 @@ a { color: inherit; text-decoration: none; }
 
 .error-msg { color: #FF8A8A; font-size: 0.8rem; margin: 0.45rem 0 0; }
 
+/* ── Application and brief forms ──────────────────────────────
+   The contact form is four stacked fields. These two are longer, so they
+   pair short fields side by side and add the controls the contact form never
+   needed: a select, a group of tick boxes and a single confirmation box. */
+
+.form-title {
+  font-size: 1.6rem;
+  line-height: 1.1;
+  margin-bottom: 1.75rem;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 1.5rem;
+}
+
+/* An error that belongs to a whole row sits under it, in the gap the row's
+   own bottom margin left. Scoped to the form so it outranks `.card-dark p`,
+   which would otherwise zero the space before the next field. */
+.contact-form .form-row-error { margin: -0.9rem 0 1.5rem; }
+
+.form-optional {
+  color: var(--gray);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+}
+
+.form-field select {
+  width: 100%;
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: var(--black);
+  /* A drawn chevron: the native arrow cannot be coloured and differs on every
+     platform. */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23B5AEA3' stroke-width='1.4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1.1rem center;
+  border: 1px solid var(--border);
+  border-radius: 0;
+  padding: 0.95rem 2.75rem 0.95rem 1.1rem;
+  color: var(--white);
+  color-scheme: dark;
+  font-family: var(--ff-body);
+  font-size: 1rem;
+  line-height: 1.5;
+  cursor: pointer;
+  transition: border-color 0.25s var(--ease);
+}
+
+.form-field select:focus { outline: none; border-color: var(--pink-text); }
+.form-field select.error { border-color: #FF6B6B; }
+.form-field select option { background: var(--ink-3); color: var(--bone); }
+
+/* Tick boxes drawn as chips. The real input stays in the document, stretched
+   over its chip, so it is focusable, clickable and read out as a checkbox. */
+.choice-field {
+  border: 0;
+  padding: 0;
+  margin: 0 0 1.5rem;
+  min-width: 0;
+}
+
+.choice-field legend {
+  padding: 0;
+  font-size: 0.688rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gray);
+  margin-bottom: 0.6rem;
+}
+
+.choice-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.form-field label.choice {
+  position: relative;
+  display: inline-flex;
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--gray-light);
+  cursor: pointer;
+}
+
+.form-field .choice input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.choice span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border: 1px solid var(--border);
+  transition: border-color 0.25s var(--ease), color 0.25s var(--ease),
+              background 0.25s var(--ease);
+}
+
+/* The marker fills when ticked, so the state is not carried by colour alone. */
+.choice span::before {
+  content: '';
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--gray);
+  transition: background 0.25s var(--ease), border-color 0.25s var(--ease);
+}
+
+.choice:hover span { border-color: var(--gray); }
+
+.choice input:checked + span {
+  border-color: var(--rose);
+  color: var(--bone);
+  background: rgba(168, 30, 69, 0.16);
+}
+
+.choice input:checked + span::before {
+  background: var(--rose);
+  border-color: var(--rose);
+}
+
+.choice input:focus-visible + span {
+  outline: 2px solid var(--pink-text);
+  outline-offset: 3px;
+}
+
+/* A single confirmation box, left as a native control. */
+.form-field label.check {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 44px;
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--gray-light);
+  cursor: pointer;
+}
+
+.form-field .check input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--claret);
+  color-scheme: dark;
+  cursor: pointer;
+}
+
+/* `.form-field input:focus` removes the outline for text fields, which show
+   focus on their border. A tick box has no such border to change. */
+.form-field .check input:focus-visible {
+  outline: 2px solid var(--pink-text);
+  outline-offset: 3px;
+}
+
+.form-submit { width: 100%; }
+
+.form-note {
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: var(--gray);
+  margin: 1.25rem 0 0;
+}
+
+.form-alert {
+  background: rgba(255, 107, 107, 0.08);
+  border: 1px solid #FF6B6B;
+  padding: 1rem;
+  color: #FF8A8A;
+  font-size: 0.9rem;
+  margin-bottom: 1.25rem;
+}
+
+/* The fixed header is 78px tall. Without this an in-page link to a form puts
+   its heading underneath the header. */
+.form-anchor,
+.form-success { scroll-margin-top: 118px; }
+
+.form-success h3 {
+  font-size: clamp(1.6rem, 3vw, 2.25rem);
+  line-height: 1.05;
+}
+
+.form-success h3:focus { outline: none; }
+.form-success p { margin-bottom: 0; }
+
+/* Short facts beside a form: a small label over its value. */
+.info-list {
+  display: grid;
+  gap: 1.5rem;
+  margin: 0;
+}
+
+.info-list dt {
+  font-size: 0.688rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gray);
+  margin-bottom: 0.3rem;
+}
+
+.info-list dd {
+  margin: 0;
+  color: var(--white);
+  overflow-wrap: anywhere;
+}
+
+/* These forms run well past one screen. While the two columns sit side by
+   side, the short column of context travels with the reader instead of
+   leaving a tall empty strip beside the fields. */
+@media (min-width: 1025px) {
+  .form-aside { position: sticky; top: 118px; }
+}
+
+@media (max-width: 620px) {
+  .form-row { grid-template-columns: 1fr; }
+}
+
 /* ─── FOOTER ───────────────────────────────────────────────── */
 
 .site-footer { border-top: 1px solid var(--border); padding: 5rem 0 2.5rem; background: var(--black); }
@@ -2036,6 +2274,7 @@ a { color: inherit; text-decoration: none; }
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
+select:focus-visible,
 textarea:focus-visible {
   outline: 2px solid var(--pink-text);
   outline-offset: 3px;
@@ -2126,6 +2365,7 @@ textarea:focus-visible {
 .newsletter-card > *,
 .blog-layout > *,
 .contact-layout > *,
+.form-row > *,
 .two-col-grid > *,
 .who-we-are-grid > *,
 .quote-row > *,
@@ -2170,13 +2410,19 @@ textarea:focus-visible {
   .services-grid .card-dark p { grid-column: 2; }
 }
 
+/* The link row with its button needs roughly 960px. It used to stay until
+   768px, so between the two the button wrapped onto three lines and the logo
+   ran into the first link — on an iPad held upright, among others. The menu
+   button takes over before the row can run out of room. */
+@media (max-width: 1023px) {
+  .nav-links { display: none; }
+  .nav-hamburger { display: flex; }
+}
+
 @media (max-width: 768px) {
   /* No hover on touch, so the bleed buys nothing here and only risks
      overflowing the gutter. */
   :root { --gutter: 22px; --row-bleed: 0px; }
-
-  .nav-links { display: none; }
-  .nav-hamburger { display: flex; }
 
   .page-section { padding: 72px 0; }
   .page-hero { padding: 148px 0 68px; }

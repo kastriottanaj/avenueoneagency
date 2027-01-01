@@ -8,6 +8,7 @@ const links = [
   { to: '/industries/', label: 'Industries' },
   { to: '/blog/', label: 'Blog' },
   { to: '/case-studies/', label: 'Results' },
+  { to: '/creator-collective/', label: 'Creators' },
 ]
 
 export default function Navbar() {

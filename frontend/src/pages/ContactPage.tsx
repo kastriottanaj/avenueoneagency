@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { submitContact } from '../api/client'
 import Reveal from '../components/Reveal'
 import { trackContactLead } from '../lib/consent'
@@ -111,6 +112,16 @@ export default function ContactPage() {
                     Location
                   </p>
                   <span style={{ color: 'var(--white)', fontSize: '1rem' }}>New York City, USA</span>
+                </div>
+                {/* This form has nowhere to put a handle, a niche or a media
+                    kit, so a creator who lands here is sent to the application. */}
+                <div>
+                  <p style={{ color: 'var(--gray)', fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: '0.25rem' }}>
+                    Creators
+                  </p>
+                  <Link to="/creator-collective/" className="text-link" style={{ fontSize: '1rem' }}>
+                    Apply to the Creator Collective
+                  </Link>
                 </div>
               </div>
             </div>

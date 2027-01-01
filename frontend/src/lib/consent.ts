@@ -148,3 +148,17 @@ export function trackContactLead() {
 export function trackNewsletterSignup() {
   trackEvent('sign_up', { method: 'newsletter' }, 'Subscribe')
 }
+
+/** A creator applied to the Creator Collective. Kept apart from brand leads so
+ *  ad campaigns aimed at creators and at brands can each be measured. */
+export function trackCreatorApplication() {
+  trackEvent(
+    'creator_application',
+    { form_name: 'creator_collective', lead_type: 'creator' },
+    'CompleteRegistration',
+  )
+}
+
+export function trackCampaignBrief() {
+  trackEvent('generate_lead', { form_name: 'campaign_brief', lead_type: 'creator_campaign' }, 'Lead')
+}
