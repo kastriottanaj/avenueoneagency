@@ -1,8 +1,10 @@
 import { Link, useLocation } from 'react-router-dom'
+import CampaignBriefForm from '../components/CampaignBriefForm'
 import Reveal from '../components/Reveal'
 import SectionHead from '../components/SectionHead'
 import Testimonials from '../components/Testimonials'
 import { COMMERCIAL_PAGE_BY_SLUG } from '../data/commercialPages'
+import { COLLECTIVE_PATH } from '../data/creatorCollective'
 import NotFoundPage from './NotFoundPage'
 
 export default function CommercialPage() {
@@ -10,6 +12,10 @@ export default function CommercialPage() {
   const page = COMMERCIAL_PAGE_BY_SLUG[slug]
 
   if (!page) return <NotFoundPage />
+
+  // The influencer page is where a brand asks for creators, so it carries the
+  // campaign brief form and the door to the Creator Collective.
+  const hasBrief = page.slug === 'influencer-marketing-agency-nyc'
 
   return (
     <>
@@ -28,6 +34,9 @@ export default function CommercialPage() {
           <p>{page.intro}</p>
           <div className="hero-actions" style={{ marginTop: '2.5rem' }}>
             <Link to="/contact/" className="btn-primary">Book a Discovery Call ↗</Link>
+            {hasBrief && (
+              <a href="#brief" className="btn-outline">Send a Campaign Brief ↓</a>
+            )}
           </div>
         </div>
       </section>
@@ -101,7 +110,36 @@ export default function CommercialPage() {
         </div>
       </section>
 
-      <section className="page-section">
+      {hasBrief && (
+        <section className="page-section">
+          <div className="container form-anchor" id="brief">
+            <div className="contact-layout">
+              <div className="form-aside">
+                <SectionHead
+                  label="Campaign Brief"
+                  title={<>Tell us what you<br />are <span className="highlight">planning</span></>}
+                  lead="Share the brand, the goal and the timing. We reply within 24 hours with how we would cast it."
+                />
+                <p>
+                  Creators are cast from the Avenue One Creator Collective and our wider
+                  network, for fit with the audience you want to reach.
+                </p>
+                <p>
+                  Are you a creator?{' '}
+                  <Link to={COLLECTIVE_PATH} className="text-link">
+                    Join the Creator Collective
+                  </Link>
+                  .
+                </p>
+              </div>
+
+              <CampaignBriefForm />
+            </div>
+          </div>
+        </section>
+      )}
+
+      <section className={hasBrief ? 'page-section page-section--dark' : 'page-section'}>
         <div className="container">
           <SectionHead label="Explore" title="Related expertise" />
           <Reveal className="vertical-links" stagger={70}>

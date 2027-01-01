@@ -21,6 +21,8 @@ import CommercialPage from './pages/CommercialPage'
 import { COMMERCIAL_PAGES } from './data/commercialPages'
 import CaseStudiesPage from './pages/CaseStudiesPage'
 import CaseStudyPage from './pages/CaseStudyPage'
+import CreatorCollectivePage from './pages/CreatorCollectivePage'
+import { COLLECTIVE_PATH } from './data/creatorCollective'
 import InteractionTracking from './components/InteractionTracking'
 
 /**
@@ -48,6 +50,7 @@ export default function App() {
             <Route path="/case-studies/" element={<CaseStudiesPage />} />
             <Route path="/case-studies/:slug/" element={<CaseStudyPage />} />
             <Route path="/contact/" element={<ContactPage />} />
+            <Route path={COLLECTIVE_PATH} element={<CreatorCollectivePage />} />
             <Route path="/blog/" element={<BlogListPage />} />
             <Route path="/blog/:slug/" element={<BlogDetailPage />} />
             <Route path="/privacy/" element={<PrivacyPage />} />

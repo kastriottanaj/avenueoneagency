@@ -1,7 +1,7 @@
 from django.urls import path
 from django.views.generic.base import RedirectView
 
-from . import views
+from . import collective, views
 from .seo import CASE_STUDIES, COMMERCIAL_PAGES, LEGACY_REDIRECTS, VERTICALS
 
 urlpatterns = [
@@ -19,6 +19,7 @@ urlpatterns = [
     path('testimonials/', views.react_app, name='testimonials'),
     path('case-studies/', views.react_app, name='case_studies'),
     path('contact/', views.react_app, name='contact'),
+    path(collective.PATH.lstrip('/'), views.react_app, name='creator_collective'),
     path('imprint/', views.react_app, name='imprint'),
     path('privacy/', views.react_app, name='privacy'),
 

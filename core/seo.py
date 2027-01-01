@@ -18,6 +18,8 @@ from html import escape
 
 from django.conf import settings
 
+from . import collective
+
 SITE_NAME = 'Avenue One Agency'
 
 # The site was built on a German template and inherited its URL scheme. The
@@ -175,6 +177,13 @@ for _page in COMMERCIAL_PAGES:
         'title': _page['metaTitle'],
         'description': _page['metaDescription'],
     }
+
+# The Creator Collective speaks to creators rather than brands, so it is a page
+# of its own rather than another commercial landing page.
+PAGE_META[collective.PATH] = {
+    'title': collective.PAGE['metaTitle'],
+    'description': collective.PAGE['metaDescription'],
+}
 
 for _study in CASE_STUDIES:
     PAGE_META[f"/case-studies/{_study['slug']}/"] = {
@@ -415,6 +424,7 @@ def _breadcrumbs(path, base_url):
         '/contact/': 'Contact',
         '/imprint/': 'Imprint',
         '/privacy/': 'Privacy Policy',
+        collective.PATH: collective.PAGE['eyebrow'],
     }.get(path)
 
     vertical = VERTICAL_BY_SLUG.get(path.strip('/'))
@@ -550,6 +560,24 @@ def _commercial_faq(page, base_url):
     }
 
 
+def _collective_faq(base_url):
+    """The Creator Collective's FAQ, exactly as the page renders it."""
+    url = f'{base_url}{collective.PATH}'
+    return {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        '@id': f'{url}#faq',
+        'mainEntity': [
+            {
+                '@type': 'Question',
+                'name': question,
+                'acceptedAnswer': {'@type': 'Answer', 'text': answer},
+            }
+            for question, answer in collective.PAGE['faqs']
+        ],
+    }
+
+
 def _case_studies_collection(base_url):
     return {
         '@context': 'https://schema.org',
@@ -616,6 +644,9 @@ def _json_ld_for(path, base_url, post=None):
     if commercial_page:
         blocks.append(_commercial_service(commercial_page, base_url))
         blocks.append(_commercial_faq(commercial_page, base_url))
+
+    if path == collective.PATH:
+        blocks.append(_collective_faq(base_url))
 
     if path == '/services/':
         blocks.append(_services_catalog(base_url))

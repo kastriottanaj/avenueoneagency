@@ -1,0 +1,126 @@
+{
+  "_comment": "Single source of truth for the Creator Collective: the page copy, the form options and the campaign brief options. Read by CreatorCollectivePage.tsx and the two forms, and by core/collective.py for validation, admin choices, page metadata and FAQ structured data. Changing an option's value (not its label) needs a data migration for rows already stored.",
+  "page": {
+    "slug": "creator-collective",
+    "name": "Avenue One Creator Collective",
+    "eyebrow": "Creator Collective",
+    "h1Lead": "Brand work that still sounds like",
+    "h1Accent": "you",
+    "intro": "The Avenue One Creator Collective is our roster of creators for hotel, restaurant and lifestyle campaigns in New York City and beyond. Joining is free. When a project fits your audience, we send you the brief, the dates and the terms, and you decide whether to take it.",
+    "metaTitle": "Creator Collective NYC | Avenue One Agency",
+    "metaDescription": "Apply to the Avenue One Creator Collective, a free roster of NYC creators for hotel, restaurant and lifestyle campaigns. Not exclusive, and cast for fit.",
+    "principlesLabel": "Why Join",
+    "principlesTitle": "A roster run by someone who does the job",
+    "principles": [
+      {
+        "title": "Led by a working creator",
+        "body": "Avenue One was founded by Linda Kafexholli, who still creates for brands herself. The briefs you receive are written by people who know what it takes to make a post your audience will believe."
+      },
+      {
+        "title": "Cast for fit, not follower count",
+        "body": "We look at who follows you, where they live and why they trust you. For a restaurant or a hotel, a concentrated local following often matters more than a large one spread across the world."
+      },
+      {
+        "title": "Terms before work",
+        "body": "Deliverables, dates, fee and usage rights are agreed in writing before you create anything. If a brand wants to run your content as an ad, that is part of the conversation from the start."
+      },
+      {
+        "title": "Yours to turn down",
+        "body": "The Collective is a roster, not a management contract. You keep your own deals and your own representation, and there is no obligation to accept a brief."
+      }
+    ],
+    "stepsLabel": "How It Works",
+    "stepsTitle": "From application to brief",
+    "steps": [
+      {
+        "title": "Apply",
+        "body": "Tell us where you are based, what you post about and where to find your work. The form is short and works on a phone."
+      },
+      {
+        "title": "We review",
+        "body": "Each application is reviewed by a person at Avenue One. We look at your content, your audience and the categories you cover."
+      },
+      {
+        "title": "You hear from us when there is a fit",
+        "body": "When a campaign matches your niche and location, we send you the brief with the deliverables, the timing and the terms."
+      },
+      {
+        "title": "You decide",
+        "body": "Take the project or pass on it. Nothing is booked until you have seen what is expected and agreed to it."
+      }
+    ],
+    "fitsTitle": "Who we are looking for",
+    "fits": [
+      {
+        "title": "Food & restaurants",
+        "body": "Creators who can make a neighbourhood spot or a new opening feel like somewhere to book tonight."
+      },
+      {
+        "title": "Hotels & travel",
+        "body": "Stay, property and destination storytelling for boutique hotels and the guests who choose them."
+      },
+      {
+        "title": "Fashion, beauty & lifestyle",
+        "body": "A clear point of view, and an audience that takes your recommendations seriously."
+      },
+      {
+        "title": "Family & local life",
+        "body": "Parents and locals whose followers ask them where to go this weekend, in and around New York."
+      }
+    ],
+    "faqs": [
+      [
+        "Is there a fee to join the Creator Collective?",
+        "No. Joining the Avenue One Creator Collective is free. There is no application fee and no membership fee."
+      ],
+      [
+        "How many followers do I need?",
+        "There is no minimum. We cast for audience fit, location and content quality. Creators with a smaller, engaged local audience are often the right choice for a hospitality campaign."
+      ],
+      [
+        "Is the Creator Collective exclusive representation?",
+        "No. The Collective is a roster, not a management contract. You keep your own brand deals and your own manager or agent, and you can decline any brief."
+      ],
+      [
+        "Does joining guarantee paid work?",
+        "No. We contact creators when a campaign fits their audience, niche and location, so timing depends on the briefs we receive. We would rather say that plainly than promise a steady stream of work."
+      ],
+      [
+        "How are fees and usage rights handled?",
+        "Deliverables, timing, fee and usage rights are agreed in writing before any work begins, including whether a brand may reuse your content or advertise with it."
+      ],
+      [
+        "Where do creators need to be based?",
+        "Most campaigns are for hotels, restaurants and lifestyle brands in New York City, so creators in and around the city are the closest fit. Avenue One also works with brands in Europe and welcomes applications from creators there."
+      ],
+      [
+        "What happens to the information I submit?",
+        "We use it to consider you for campaigns and to contact you about them. You can ask us to update or remove your details at any time."
+      ]
+    ]
+  },
+  "niches": [
+    { "value": "food", "label": "Food & restaurants" },
+    { "value": "travel", "label": "Hotels & travel" },
+    { "value": "fashion", "label": "Fashion" },
+    { "value": "beauty", "label": "Beauty & wellness" },
+    { "value": "lifestyle", "label": "Lifestyle" },
+    { "value": "family", "label": "Family" },
+    { "value": "nightlife", "label": "Nightlife & events" },
+    { "value": "home", "label": "Home & real estate" }
+  ],
+  "audienceSizes": [
+    { "value": "under-5k", "label": "Under 5K" },
+    { "value": "5k-10k", "label": "5K to 10K" },
+    { "value": "10k-50k", "label": "10K to 50K" },
+    { "value": "50k-100k", "label": "50K to 100K" },
+    { "value": "100k-500k", "label": "100K to 500K" },
+    { "value": "500k-plus", "label": "500K and above" }
+  ],
+  "briefTimelines": [
+    { "value": "within-month", "label": "Within the next month" },
+    { "value": "1-3-months", "label": "1 to 3 months from now" },
+    { "value": "3-plus-months", "label": "More than 3 months out" },
+    { "value": "exploring", "label": "Just exploring" }
+  ]
+}

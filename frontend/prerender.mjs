@@ -17,6 +17,9 @@ const { pages: commercialPages } = JSON.parse(
 const { caseStudies } = JSON.parse(
   readFileSync(resolve(here, 'src/data/caseStudies.json'), 'utf8'),
 )
+const { page: creatorCollective } = JSON.parse(
+  readFileSync(resolve(here, 'src/data/creatorCollective.json'), 'utf8'),
+)
 
 // Every route Django serves the app for. Blog posts are excluded: they come
 // from the database, so Django renders those per request.
@@ -29,6 +32,7 @@ const ROUTES = [
   '/testimonials/',
   '/case-studies/',
   '/contact/',
+  `/${creatorCollective.slug}/`,
   '/blog/',
   '/imprint/',
   '/privacy/',

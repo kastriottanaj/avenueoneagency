@@ -21,6 +21,7 @@ Creator-led, built for modern brands.
 | `/social-media-management-nyc/` | Social media management |
 | `/influencer-marketing-agency-nyc/` | Influencer and creator marketing |
 | `/hospitality-content-creation-nyc/` | Hospitality content creation |
+| `/creator-collective/` | Creator Collective: creators apply to join the roster |
 | `/testimonials/` | Testimonials |
 | `/blog/` | Blog list |
 | `/blog/:slug/` | Blog detail |
@@ -101,6 +102,23 @@ Tell us about your brand and what you want to achieve. Replies within 24 hours.
 - **Email:** avenueoneagency@gmail.com
 - **Instagram:** @avenueone.agency
 - **Location:** New York City, USA
+
+---
+
+## Creator Collective
+
+The **Avenue One Creator Collective** is the agency's roster of creators. It has two sides, each with its own form:
+
+| Who | Where | Form | Endpoint | Saved as |
+|---|---|---|---|---|
+| Creators | `/creator-collective/#apply` | Application | `POST /api/creators/apply/` | `CreatorApplication` |
+| Brands | `/influencer-marketing-agency-nyc/#brief` | Campaign brief | `POST /api/campaign-brief/` | `CampaignBrief` |
+
+- **The roster is the Django admin.** *Core → Creator applications* filters by status (New, On the roster, On hold, Not a fit), niche and audience size, and the status can be changed from the list. Creators Linda already knows can be added there by hand. *Internal notes* are never shown to anyone else.
+- **Every submission emails the agency inbox** (`CONTACT_RECEIVER_EMAIL`) with the sender as reply-to, and is saved even if the email fails. Same spam protection as the contact form: a honeypot field and a per-IP limit (`THROTTLE_CREATOR_APPLICATION`, `THROTTLE_CAMPAIGN_BRIEF`).
+- **One file holds the page copy and the form options:** `frontend/src/data/creatorCollective.json`. The page, the form, the API validation, the admin filters and the SEO metadata all read it. The options are also model choices, so after changing niches, audience sizes or timelines run `python manage.py makemigrations` (a test fails if this is forgotten).
+- **What the page promises creators, and must keep promising unless the business changes:** joining is free; it is a roster, not exclusive management; fee, deliverables and usage rights are agreed in writing before any work; joining does not guarantee work; applicants are 18 or older. The privacy policy describes what is collected and that a creator's public profile may be shared with a brand running a campaign.
+- **Not built yet:** creator or brand logins, profile editing, file uploads, payments. Revisit once the roster and the volume of briefs justify them.
 
 ---
 
